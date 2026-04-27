@@ -1,0 +1,84 @@
+version: '3.8'
+
+services:
+  db1:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: notes
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d notes"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db2:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: notes
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d notes"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend1:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      - DB_DSNS=postgres://user:password@db1:5432/notes?sslmode=disable,postgres://user:password@db2:5432/notes?sslmode=disable
+      - HTTP_PORT=8080
+      - GRPC_PORT=50051
+    depends_on:
+      db1:
+        condition: service_healthy
+      db2:
+        condition: service_healthy
+
+  backend2:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      - DB_DSNS=postgres://user:password@db1:5432/notes?sslmode=disable,postgres://user:password@db2:5432/notes?sslmode=disable
+      - HTTP_PORT=8080
+      - GRPC_PORT=50051
+    depends_on:
+      db1:
+        condition: service_healthy
+      db2:
+        condition: service_healthy
+
+  balancer1:
+    build:
+      context: .
+      dockerfile: Dockerfile.balancer
+    environment:
+      - UPSTREAMS_HTTP=backend1:8080,backend2:8080
+      - UPSTREAMS_GRPC=backend1:50051,backend2:50051
+    ports:
+      - "443:443"
+    depends_on:
+      - backend1
+      - backend2
+
+  balancer2:
+    build:
+      context: .
+      dockerfile: Dockerfile.balancer
+    environment:
+      - UPSTREAMS_HTTP=backend1:8080,backend2:8080
+      - UPSTREAMS_GRPC=backend1:50051,backend2:50051
+    ports:
+      - "444:443"
+    depends_on:
+      - backend1
+      - backend2

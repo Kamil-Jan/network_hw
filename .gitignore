@@ -1,0 +1,41 @@
+# Binaries
+bin/
+bin_backend
+bin_balancer
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go build and test artifacts
+*.test
+*.out
+coverage.out
+cover.out
+
+# Go workspace/cache (local)
+.go-work
+
+# Dependency directories (if used)
+vendor/
+
+# Environment files
+.env
+.env.*
+
+# TLS certificates and keys (local/dev)
+certs/*.key
+certs/*.crt
+
+# Logs and temp files
+*.log
+tmp/
+temp/
+
+# OS files
+.DS_Store
+
+# IDE/editor
+.idea/
+.vscode/

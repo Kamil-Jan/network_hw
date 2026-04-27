@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package note;
+
+option go_package = "network_hw/proto";
+
+service NoteService {
+  rpc AddNote (AddNoteRequest) returns (NoteResponse);
+  rpc DeleteNote (DeleteNoteRequest) returns (EmptyResponse);
+  rpc ListNotes (EmptyRequest) returns (ListNotesResponse);
+  rpc GetNote (GetNoteRequest) returns (NoteResponse);
+  rpc UpdateNote (UpdateNoteRequest) returns (NoteResponse);
+}
+
+message Note {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+}
+
+message AddNoteRequest {
+  string title = 1;
+  string description = 2;
+}
+
+message DeleteNoteRequest {
+  string id = 1;
+}
+
+message GetNoteRequest {
+  string id = 1;
+}
+
+message UpdateNoteRequest {
+  string id = 1;
+  string description = 2;
+}
+
+message EmptyRequest {}
+
+message EmptyResponse {}
+
+message NoteResponse {
+  Note note = 1;
+}
+
+message ListNotesResponse {
+  repeated Note notes = 1;
+}
